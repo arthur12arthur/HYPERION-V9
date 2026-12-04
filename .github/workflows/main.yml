@@ -17,7 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Le code lit GEMINI_API_KEY_1 / GEMINI_API_KEY_2 (rotation de quota) :
+      # utils/quota_manager.py. Ne pas utiliser GEMINI_API_KEY, qui n'existe pas
+      # dans les secrets du dépôt et laissait la clé vide.
+      GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       PYTHONPATH: ${{ github.workspace }}

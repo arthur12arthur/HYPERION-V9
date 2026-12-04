@@ -1,0 +1,13 @@
+# Secrets & configuration locale — jamais versionnés
+.env
+.env.*
+!.env.example
+
+# Cache / sorties d'exécution
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/
+logs/
+data/cache/
+*.db

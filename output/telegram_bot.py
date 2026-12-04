@@ -29,8 +29,11 @@ class TelegramBot:
                     return True
                 else:
                     logger.warning(f"Echec Telegram (Tentative {attempt+1}): {response.text}")
-                    # Fallback texte brut si MarkdownV2 échoue
-                    payload["parse_mode"] = None
+                    # Repli en texte brut : il faut RETIRER la clé parse_mode.
+                    # `"parse_mode": null` est rejeté par Telegram
+                    # ("Bad Request: unsupported parse_mode") et faisait échouer
+                    # les 3 tentatives à chaque run.
+                    payload.pop("parse_mode", None)
             except Exception as e:
                 logger.error(f"Erreur Telegram: {e}")
             

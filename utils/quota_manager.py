@@ -56,12 +56,28 @@ class GeminiKeyRotator:
         raise AllKeysExhaustedError("Les deux clés Gemini sont KO")
 
     def _do_call(self, api_key: str, prompt: str, **kwargs) -> str:
-        # Implémentation réelle avec google.generativeai
-        import google.generativeai as genai
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-1.5-flash')
-        response = model.generate_content(prompt)
-        return response.text
+        """Appel Gemini réel.
+
+        gemini-1.5-flash n'est plus servi : Google renvoie 404 NOT_FOUND pour ce
+        modèle. Le nom est donc lu dans GEMINI_MODEL (défaut gemini-3.5-flash-lite,
+        aligné sur les autres dépôts HYPERION).
+        """
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+
+        try:
+            from google import genai  # SDK actuel (google-genai)
+
+            client = genai.Client(api_key=api_key)
+            response = client.models.generate_content(model=model_name, contents=prompt)
+            return response.text
+        except ImportError:
+            # Repli sur l'ancien SDK si google-genai n'est pas installé.
+            import google.generativeai as genai_legacy
+
+            genai_legacy.configure(api_key=api_key)
+            model = genai_legacy.GenerativeModel(model_name)
+            response = model.generate_content(prompt)
+            return response.text
 
     def _switch_key(self, reason: str):
         previous = self.keys[self.current]["id"]

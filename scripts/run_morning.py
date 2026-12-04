@@ -1,4 +1,6 @@
 import os
+import sys
+import argparse
 import logging
 import yaml
 from datetime import datetime
@@ -17,8 +19,33 @@ from utils.quota_manager import GeminiKeyRotator
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("HYPERION_MORNING")
 
-def run():
-    date_str = datetime.now().strftime("%Y%m%d")
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Hyperion V9 — pipeline du matin")
+    parser.add_argument(
+        "--date",
+        default="",
+        help="Date à analyser au format YYYY-MM-DD (défaut : aujourd'hui).",
+    )
+    return parser.parse_args(argv)
+
+
+def resolve_date(raw: str) -> str:
+    """Retourne la date au format attendu par les adaptateurs (YYYYMMDD)."""
+    raw = (raw or "").strip()
+    if not raw:
+        return datetime.now().strftime("%Y%m%d")
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y%m%d"):
+        try:
+            return datetime.strptime(raw, fmt).strftime("%Y%m%d")
+        except ValueError:
+            continue
+    raise SystemExit(
+        f"Date invalide : {raw!r}. Formats acceptés : YYYY-MM-DD, DD-MM-YYYY, DD/MM/YYYY, YYYYMMDD."
+    )
+
+
+def run(date_str: str = None):
+    date_str = date_str or datetime.now().strftime("%Y%m%d")
     logger.info(f"--- DÉBUT PIPELINE MATIN {date_str} ---")
 
     # 1. Initialisation
@@ -76,4 +103,4 @@ def run():
     logger.info("--- PIPELINE MATIN TERMINÉ ---")
 
 if __name__ == "__main__":
-    run()
+    run(resolve_date(parse_args().date))

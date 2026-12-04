@@ -24,6 +24,9 @@ jobs:
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # Modèle Gemini (gemini-1.5-flash n'est plus servi). Surchargeable via un
+      # secret/variable GEMINI_MODEL sans modifier le code.
+      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
       PYTHONPATH: ${{ github.workspace }}
 
     steps:
@@ -45,13 +48,15 @@ jobs:
       - name: Creer dossiers
         run: mkdir -p data/cache outputs logs
 
+      # Point d'entree reel du depot : scripts/run_morning.py (il n'existe pas de
+      # main.py a la racine, ce qui faisait echouer tous les runs en exit code 2).
       - name: Lancer Hyperion V9
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.date }}" ]; then
             ARGS="--date ${{ github.event.inputs.date }}"
           fi
-          python main.py $ARGS
+          python scripts/run_morning.py $ARGS
 
       - name: Upload resultats
         if: always()
